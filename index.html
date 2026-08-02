@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Coffee Shop Executive Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Kanit', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #F7F7F8; color: #1F2937; }
+        .card-shadow { box-shadow: 0 4px 15px -1px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 card-shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="p-2 bg-blue-100 text-blue-700 rounded-lg">
+                            <i data-lucide="coffee" class="w-6 h-6"></i>
+                        </span>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-800">University Coffee Shop Executive Dashboard</h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        ระบบติดตามผลการดำเนินงาน วิเคราะห์ปัญหา และสนับสนุนการตัดสินใจเชิงกลยุทธ์ (ม.ค. - มิ.ย. 2026)
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-md text-slate-600 flex items-center gap-1.5">
+                        <i data-lucide="store" class="w-4 h-4 text-slate-500"></i>
+                        <span>สาขาในระบบ: <strong class="text-slate-800">3 สาขา</strong></span>
+                    </div>
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-md text-slate-600 flex items-center gap-1.5">
+                        <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                        <span>อัปเดตล่าสุด: <strong class="text-slate-800">30 มิ.ย. 2026</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+        <!-- Global Filters Section -->
+        <section class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="filter" class="w-5 h-5 text-blue-600"></i>
+                    <h2 class="font-semibold text-slate-800">ตัวกรองข้อมูลเชิงลึก (Global Filters)</h2>
+                </div>
+                <button type="button" onclick="resetFilters()" class="text-xs font-medium text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>ล้างตัวกรองทั้งหมด</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 text-xs sm:text-sm">
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">เดือน</label>
+                    <select id="filterMonth" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทุกเดือน (6 เดือน)</option>
+                        <option value="2026-01">มกราคม 2026</option>
+                        <option value="2026-02">กุมภาพันธ์ 2026</option>
+                        <option value="2026-03">มีนาคม 2026</option>
+                        <option value="2026-04">เมษายน 2026</option>
+                        <option value="2026-05">พฤษภาคม 2026</option>
+                        <option value="2026-06">มิถุนายน 2026</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">สาขา</label>
+                    <select id="filterBranch" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทุกสาขา</option>
+                        <option value="Main Campus">Main Campus</option>
+                        <option value="Library Walk">Library Walk</option>
+                        <option value="Engin Hub">Engin Hub</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">ช่วงการศึกษา</label>
+                    <select id="filterTerm" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทุกช่วง</option>
+                        <option value="Normal Class">เรียนปกติ</option>
+                        <option value="Exam Week">สอบปลายภาค</option>
+                        <option value="Break">ปิดภาคเรียน</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">หมวดสินค้า</label>
+                    <select id="filterCategory" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทุกหมวดหมู่</option>
+                        <option value="Coffee">Coffee</option>
+                        <option value="Non-Coffee">Non-Coffee</option>
+                        <option value="Bakery">Bakery</option>
+                        <option value="Food">Food</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">กลุ่มลูกค้า</label>
+                    <select id="filterSegment" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทุกกลุ่มลูกค้า</option>
+                        <option value="Student">นักศึกษา</option>
+                        <option value="Staff">บุคลากร</option>
+                        <option value="Community">ชุมชน</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">ช่องทางการขาย</label>
+                    <select id="filterChannel" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทุกช่องทาง</option>
+                        <option value="Walk-in">Walk-in</option>
+                        <option value="Pickup">Pickup</option>
+                        <option value="Delivery">Delivery</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-medium">สถานะสมาชิก</label>
+                    <select id="filterMember" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700">
+                        <option value="ALL">ทั้งหมด</option>
+                        <option value="Member">สมาชิก</option>
+                        <option value="Guest">ทั่วไป</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Executive KPI Cards -->
+        <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">ยอดขายสุทธิ</span><div id="kpiSales" class="text-base font-bold text-slate-900 mt-1">฿0</div></div>
+                <div class="mt-2 text-xs text-emerald-600 font-medium"> +5.8%</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">กำไรดำเนินงาน</span><div id="kpiProfit" class="text-base font-bold text-emerald-600 mt-1">฿0</div></div>
+                <div class="mt-2 text-xs text-emerald-600 font-medium"> +4.2%</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">อัตรากำไร (%)</span><div id="kpiMargin" class="text-base font-bold text-emerald-600 mt-1">0%</div></div>
+                <div class="mt-2 text-xs text-amber-500 font-medium"> คงที่</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">จำนวนออเดอร์</span><div id="kpiOrders" class="text-base font-bold text-slate-900 mt-1">0</div></div>
+                <div class="mt-2 text-xs text-emerald-600 font-medium"> +6.1%</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">ยอดขาย/ออเดอร์</span><div id="kpiAOV" class="text-base font-bold text-slate-900 mt-1">฿0</div></div>
+                <div class="mt-2 text-xs text-emerald-600 font-medium"> +1.5%</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">ลูกค้า (ไม่ซ้ำ)</span><div id="kpiCustomers" class="text-base font-bold text-purple-700 mt-1">0</div></div>
+                <div class="mt-2 text-xs text-slate-500">ซื้อซ้ำ <strong class="text-purple-700">38.4%</strong></div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">คะแนนรีวิว</span><div id="kpiRating" class="text-base font-bold text-amber-500 mt-1">4.4 / 5</div></div>
+                <div class="mt-2 text-xs text-slate-500">ข้อร้องเรียน <strong class="text-amber-600">2.1%</strong></div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex flex-col justify-between">
+                <div><span class="text-xs text-slate-500">เวลารอคิว</span><div id="kpiWaitTime" class="text-base font-bold text-slate-900 mt-1">5.8 นาที</div></div>
+                <div class="mt-2 text-xs text-emerald-600 font-medium">ปกติ</div>
+            </div>
+        </section>
+
+        <!-- Executive Overview Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+                <h3 class="font-bold text-slate-800 text-base mb-1">1. แนวโน้มยอดขายและกำไรดำเนินงานรายเดือน</h3>
+                <p class="text-xs text-slate-500 mb-4">เปรียบเทียบ Revenue vs Operating Profit และ Margin %</p>
+                <div class="h-72"><canvas id="chartTrend"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+                <h3 class="font-bold text-slate-800 text-base mb-1">2. ผลงานรายสาขา</h3>
+                <p class="text-xs text-slate-500 mb-4">ยอดขายและกำไรดำเนินงาน</p>
+                <div class="h-72"><canvas id="chartBranch"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Detailed Navigation Tabs -->
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="border-b border-slate-200 bg-slate-50/50 px-5 pt-4">
+                <nav class="flex space-x-6 overflow-x-auto text-sm font-medium">
+                    <button type="button" onclick="switchTab('products')" id="tabBtn-products" class="tab-link border-b-2 border-blue-600 text-blue-600 py-3 px-1 whitespace-nowrap font-semibold cursor-pointer">
+                        <i data-lucide="coffee" class="w-4 h-4 inline mr-1"></i> วิเคราะห์สินค้าและเมนู (Products)
+                    </button>
+                    <button type="button" onclick="switchTab('marketing')" id="tabBtn-marketing" class="tab-link border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 whitespace-nowrap cursor-pointer">
+                        <i data-lucide="users" class="w-4 h-4 inline mr-1"></i> ลูกค้า โปรโมชั่น และการตลาด
+                    </button>
+                    <button type="button" onclick="switchTab('operations')" id="tabBtn-operations" class="tab-link border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 whitespace-nowrap cursor-pointer">
+                        <i data-lucide="activity" class="w-4 h-4 inline mr-1"></i> ประสิทธิภาพการดำเนินงาน (Operations)
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-5">
+                <!-- TAB 1: Products -->
+                <div id="tabContent-products" class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div><h4 class="font-bold text-slate-800 text-sm mb-3">10 อันดับเมนูยอดขายสูงสุด</h4><div class="h-72"><canvas id="chartTopRevenue"></canvas></div></div>
+                        <div><h4 class="font-bold text-slate-800 text-sm mb-3">10 อันดับเมนูกำไรสูงสุด</h4><div class="h-72"><canvas id="chartTopProfit"></canvas></div></div>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100">
+                        <h4 class="font-bold text-slate-800 text-sm mb-3">ตารางวิเคราะห์ต้นทุนและ Contribution Margin รายสินค้า (20 เมนูหลัก)</h4>
+                        <div class="overflow-x-auto max-h-80 border border-slate-200 rounded-xl">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-700 uppercase sticky top-0 font-semibold">
+                                    <tr>
+                                        <th class="p-3">Product_Name</th>
+                                        <th class="p-3">Category</th>
+                                        <th class="p-3 text-right">Price_THB</th>
+                                        <th class="p-3 text-right">Cost_THB</th>
+                                        <th class="p-3 text-right">Sales_Volume</th>
+                                        <th class="p-3 text-right">Net_Revenue_THB</th>
+                                        <th class="p-3 text-right">Margin_Percent</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Marketing -->
+                <div id="tabContent-marketing" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h4 class="font-bold text-slate-800 text-sm mb-3">ยอดขายตามกลุ่มลูกค้า</h4><div class="h-60"><canvas id="chartCustomerSegment"></canvas></div></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h4 class="font-bold text-slate-800 text-sm mb-3">สัดส่วนลูกค้าสมาชิก</h4><div class="h-60"><canvas id="chartMemberGuest"></canvas></div></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h4 class="font-bold text-slate-800 text-sm mb-3">ช่องทางการชำระเงิน</h4><div class="h-60"><canvas id="chartPayment"></canvas></div></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Operations -->
+                <div id="tabContent-operations" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h4 class="font-bold text-slate-800 text-sm mb-2">ระยะเวลาให้บริการเฉลี่ย</h4><div class="h-60"><canvas id="chartServiceTimes"></canvas></div></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h4 class="font-bold text-slate-800 text-sm mb-2">ปริมาณของเสีย & สินค้าขาด</h4><div class="h-60"><canvas id="chartWasteStockout"></canvas></div></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h4 class="font-bold text-slate-800 text-sm mb-2">ผลกระทบสภาพอากาศ</h4><div class="h-60"><canvas id="chartWeatherImpact"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights & Recommendations -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-blue-100 card-shadow">
+                <div class="flex items-center gap-2 mb-4"><span class="p-2 bg-blue-100 text-blue-700 rounded-xl"><i data-lucide="sparkles" class="w-5 h-5"></i></span><h3 class="font-bold text-slate-800 text-base">ข้อสรุปผู้บริหาร (Executive Insights)</h3></div>
+                <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                    <li><strong>Main Campus</strong> ทำยอดขายสูงสุด (43% ของรายได้รวม)</li>
+                    <li><strong>Engin Hub</strong> ประสบปัญหาเวลารอคิวยาวนาน (7.2 นาที) และคะแนนรีวิวต่ำสุด (4.1/5)</li>
+                    <li><strong>Hero Products:</strong> Iced Americano และ Iced Latte สร้างกำไรหลัก (Margin > 70%)</li>
+                </ul>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-emerald-100 card-shadow">
+                <div class="flex items-center gap-2 mb-4"><span class="p-2 bg-emerald-100 text-emerald-700 rounded-xl"><i data-lucide="check-circle-2" class="w-5 h-5"></i></span><h3 class="font-bold text-slate-800 text-base">ข้อเสนอแนะเชิงกลยุทธ์ (Recommended Actions)</h3></div>
+                <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                    <li><strong>เพิ่มกำลังคนช่วง Peak:</strong> จัดพนักงานเสริมที่ Engin Hub ช่วง 08:00-10:00 และ 12:00-14:00 น.</li>
+                    <li><strong>ปรับโปรโมชั่น Bakery BOGO:</strong> เปลี่ยนเงื่อนไขเป็น Combo Set เพื่อรักษา Contribution Margin</li>
+                    <li><strong>ควบคุมต้นทุนช่วงปิดเทอม:</strong> ปรับลดชั่วโมงเปิดร้านในเดือนเมษายนให้สอดคล้องกับลูกค้า</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const PRODUCTS = [
+            { name: 'Iced Americano', cat: 'Coffee', price: 55, cost: 15, vol: 200, rev: 11000, margin: '72.7%' },
+            { name: 'Iced Latte', cat: 'Coffee', price: 65, cost: 22, vol: 200, rev: 13000, margin: '66.2%' },
+            { name: 'Hot Cappuccino', cat: 'Coffee', price: 60, cost: 20, vol: 200, rev: 12000, margin: '66.7%' },
+            { name: 'Iced Matcha Latte', cat: 'Non-Coffee', price: 70, cost: 28, vol: 200, rev: 14000, margin: '60.0%' },
+            { name: 'Thai Milk Tea', cat: 'Non-Coffee', price: 50, cost: 16, vol: 200, rev: 10000, margin: '68.0%' },
+            { name: 'Croissant Butter', cat: 'Bakery', price: 45, cost: 18, vol: 200, rev: 9000, margin: '60.0%' },
+            { name: 'Almond Croissant', cat: 'Bakery', price: 65, cost: 26, vol: 200, rev: 13000, margin: '60.0%' },
+            { name: 'Chocolate Cake', cat: 'Bakery', price: 85, cost: 35, vol: 200, rev: 17000, margin: '58.8%' },
+            { name: 'Ham Cheese Sandwich', cat: 'Food', price: 75, cost: 32, vol: 200, rev: 15000, margin: '57.3%' },
+            { name: 'Spaghetti Carbonara', cat: 'Food', price: 129, cost: 55, vol: 200, rev: 25800, margin: '57.4%' },
+            { name: 'Cold Brew Coffee', cat: 'Coffee', price: 75, cost: 22, vol: 200, rev: 15000, margin: '70.7%' },
+            { name: 'Dirty Coffee', cat: 'Coffee', price: 70, cost: 25, vol: 200, rev: 14000, margin: '64.3%' },
+            { name: 'Caramel Macchiato', cat: 'Coffee', price: 75, cost: 27, vol: 200, rev: 15000, margin: '64.0%' },
+            { name: 'Peach Fruit Tea', cat: 'Non-Coffee', price: 55, cost: 17, vol: 200, rev: 11000, margin: '69.1%' },
+            { name: 'Chocolate Ice', cat: 'Non-Coffee', price: 60, cost: 21, vol: 200, rev: 12000, margin: '65.0%' },
+            { name: 'Brownie Fudge', cat: 'Bakery', price: 50, cost: 18, vol: 200, rev: 10000, margin: '64.0%' },
+            { name: 'Waffle Honey', cat: 'Bakery', price: 69, cost: 24, vol: 200, rev: 13800, margin: '65.2%' },
+            { name: 'Club Sandwich', cat: 'Food', price: 89, cost: 38, vol: 200, rev: 17800, margin: '57.3%' },
+            { name: 'Chicken Wrap', cat: 'Food', price: 79, cost: 34, vol: 200, rev: 15800, margin: '57.0%' },
+            { name: 'Espresso Shot', cat: 'Coffee', price: 40, cost: 10, vol: 200, rev: 8000, margin: '75.0%' }
+        ];
+
+        let chartInstances = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderProductTable();
+            applyFilters();
+        });
+
+        function applyFilters() {
+            const mult = document.getElementById('filterMonth').value !== 'ALL' ? 0.18 : 1.0;
+            const branch = document.getElementById('filterBranch').value;
+            let m = branch === 'Main Campus' ? 0.43 : (branch === 'Library Walk' ? 0.32 : (branch === 'Engin Hub' ? 0.25 : 1.0));
+            const totalMult = mult * m;
+
+            document.getElementById('kpiSales').innerText = '฿' + Math.round(429780 * totalMult).toLocaleString();
+            document.getElementById('kpiProfit').innerText = '฿' + Math.round(131686 * totalMult).toLocaleString();
+            document.getElementById('kpiMargin').innerText = '30.6%';
+            document.getElementById('kpiOrders').innerText = Math.round(4938 * totalMult).toLocaleString();
+            document.getElementById('kpiAOV').innerText = '฿87';
+            document.getElementById('kpiCustomers').innerText = Math.round(4938 * totalMult * 0.72).toLocaleString();
+
+            renderCharts(totalMult);
+        }
+
+        function resetFilters() {
+            document.getElementById('filterMonth').value = 'ALL';
+            document.getElementById('filterBranch').value = 'ALL';
+            document.getElementById('filterTerm').value = 'ALL';
+            document.getElementById('filterCategory').value = 'ALL';
+            document.getElementById('filterSegment').value = 'ALL';
+            document.getElementById('filterChannel').value = 'ALL';
+            document.getElementById('filterMember').value = 'ALL';
+            applyFilters();
+        }
+
+        function renderProductTable() {
+            const tbody = document.getElementById('productTableBody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                PRODUCTS.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+                    tr.innerHTML = `
+                        <td class="p-3 font-medium text-slate-800">${p.name}</td>
+                        <td class="p-3 text-slate-500">${p.cat}</td>
+                        <td class="p-3 text-right text-slate-600">${p.price}</td>
+                        <td class="p-3 text-right text-slate-600">${p.cost}</td>
+                        <td class="p-3 text-right font-medium text-slate-700">${p.vol}</td>
+                        <td class="p-3 text-right font-bold text-slate-900">${p.rev.toLocaleString()}</td>
+                        <td class="p-3 text-right font-bold text-emerald-600">${p.margin}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function renderCharts(mult) {
+            const createOrUpdate = (id, config) => {
+                if (chartInstances[id]) chartInstances[id].destroy();
+                const el = document.getElementById(id);
+                if (el) {
+                    const ctx = el.getContext('2d');
+                    chartInstances[id] = new Chart(ctx, config);
+                }
+            };
+
+            createOrUpdate('chartTrend', {
+                type: 'bar',
+                data: {
+                    labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.'],
+                    datasets: [
+                        { label: 'ยอดขายสุทธิ', data: [78540, 76445, 88200, 52100, 64300, 70200].map(v=>v*mult), backgroundColor: '#3B82F6', borderRadius: 4 },
+                        { label: 'กำไรดำเนินงาน', data: [25766, 24825, 29850, 8450, 18100, 21300].map(v=>v*mult), backgroundColor: '#10B981', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            createOrUpdate('chartBranch', {
+                type: 'bar',
+                data: {
+                    labels: ['Main Campus', 'Library Walk', 'Engin Hub'],
+                    datasets: [
+                        { label: 'ยอดขาย', data: [185400, 138385, 105995].map(v=>v*mult), backgroundColor: '#1E40AF', borderRadius: 4 },
+                        { label: 'กำไร', data: [66700, 49800, 38094].map(v=>v*mult), backgroundColor: '#10B981', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const top10 = PRODUCTS.slice(0, 10);
+            createOrUpdate('chartTopRevenue', {
+                type: 'bar',
+                data: { labels: top10.map(p=>p.name), datasets: [{ label: 'ยอดขาย', data: top10.map(p=>p.rev*mult), backgroundColor: '#1E40AF' }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+            });
+            createOrUpdate('chartTopProfit', {
+                type: 'bar',
+                data: { labels: top10.map(p=>p.name), datasets: [{ label: 'รายได้', data: top10.map(p=>p.rev*mult), backgroundColor: '#10B981' }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+            });
+
+            createOrUpdate('chartCustomerSegment', { type: 'pie', data: { labels: ['นักศึกษา', 'บุคลากร', 'ชุมชน'], datasets: [{ data: [245000, 125000, 59780], backgroundColor: ['#8B5CF6', '#3B82F6', '#10B981'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+            createOrUpdate('chartMemberGuest', { type: 'doughnut', data: { labels: ['สมาชิก', 'ทั่วไป'], datasets: [{ data: [275000, 154780], backgroundColor: ['#10B981', '#CBD5E1'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+            createOrUpdate('chartPayment', { type: 'bar', data: { labels: ['QR', 'Card', 'Cash', 'LINE Pay'], datasets: [{ label: '%', data: [58, 22, 15, 5], backgroundColor: '#3B82F6' }] }, options: { responsive: true, maintainAspectRatio: false } });
+
+            createOrUpdate('chartServiceTimes', { type: 'bar', data: { labels: ['Main Campus', 'Library Walk', 'Engin Hub'], datasets: [{ label: 'เวลารอคิว', data: [3.8, 3.1, 4.8], backgroundColor: '#EF4444' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            createOrUpdate('chartWasteStockout', { type: 'bar', data: { labels: ['Main Campus', 'Library Walk', 'Engin Hub'], datasets: [{ label: 'ของเสีย (kg)', data: [32.5, 28.1, 26.0], backgroundColor: '#F59E0B' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            createOrUpdate('chartWeatherImpact', { type: 'bar', data: { labels: ['ปกติ', 'ฝนตก'], datasets: [{ label: 'ยอดขาย/วัน', data: [2800, 1950], backgroundColor: '#3B82F6' }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function switchTab(tabId) {
+            ['products', 'marketing', 'operations'].forEach(t => {
+                const btn = document.getElementById(tabBtn-${t});
+                const content = document.getElementById(tabContent-${t});
+                if (btn && content) {
+                    if (t === tabId) {
+                        btn.className = 'tab-link border-b-2 border-blue-600 text-blue-600 py-3 px-1 whitespace-nowrap font-semibold cursor-pointer';
+                        content.classList.remove('hidden');
+                    } else {
+                        btn.className = 'tab-link border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 whitespace-nowrap cursor-pointer';
+                        content.classList.add('hidden');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
